@@ -1,28 +1,58 @@
-# OWOW website — homepage prototype
+# O'WOW website
 
-## Run it
-```
-cd web
+The homepage and "Our story" page for **O'WOW**, the data and deployment layer for Physical AI.
+Tagline: *From demonstration to deployment.*
+
+All imagery is rendered in Blender from our own 3D scenes. It is illustrative, not capture footage, and
+the site contains no customer logos, metrics or testimonials.
+
+## For reviewers
+
+### See it running
+
+You need [Node.js](https://nodejs.org) 20 or newer.
+
+```bash
+git clone https://github.com/veer-oriloan/owow-website.git
+cd owow-website/web
+npm install
 npm run dev
 ```
-Then open http://localhost:3000
 
-## What's where
-- `web/src/lib/story.ts` — the scroll story: every stop's scene, camera, labels (edit copy/framing here)
-- `web/src/components/sections/` — the page sections (Story, Senses, Field, Closing)
-- `web/src/lib/shapes.ts` — turns 3D models into particles
-- `web/src/lib/stage.ts` — the WebGL particle engine
-- `web/src/lib/director.ts` — ties scroll position to particles, text, callouts, overlays
-- `web/public/models/` — 3D models exported from Blender
-- `blender/` — scripts that build every 3D model (re-run `export_all.py` in Blender to regenerate)
+Open <http://localhost:3000> for the homepage and <http://localhost:3000/about> for "Our story".
+Please look at it on a laptop and on a phone-width window (the layout changes below 1024 px).
 
-## Placeholders to replace before launch
-- Logo: `web/src/components/Logo.tsx`
-- All 3D scenes are illustrative reconstructions, not capture footage
+### What's on the homepage (top to bottom)
+
+| # | Section | What it does | Code |
+|---|---------|--------------|------|
+| — | Hero | Scroll-scrubbed film: a technician works at the bench, then a robot does the same task | `web/src/components/HeroFilm.tsx` |
+| — | Why we exist | One-line statement | `web/src/components/Statement.tsx` |
+| 01 | See what the hands see | Head-camera view; tracking boxes, hand keypoints and wrist sensors appear as you scroll | `web/src/components/PovHud.tsx` |
+| 02 | How it works | Demonstration → Data → Deployment, pinned while you scroll | `web/src/components/LayerStack.tsx` |
+| 03 | Four senses, one fused signal | Pinned walk through Sound, Sight, Motion, Touch, Fused | `web/src/components/SensesFilm.tsx` |
+| 04 | Real places. Real work. | Six industries in a sideways reel | `web/src/components/IndustryReel.tsx` |
+| 05 | Partners | AI & robotics teams / collection partners, then the closing call to action | `web/src/app/page.tsx` |
+
+Most of the copy lives in `web/src/lib/content.ts`; the rendered images are in `web/public/renders/`.
+
+### Leaving feedback
+
+- **Open an issue** at <https://github.com/veer-oriloan/owow-website/issues/new>: one point per issue, say
+  which section and whether it was on desktop or phone, and attach a screenshot if you can.
+- **Comment on a specific line**: open any commit on GitHub (for example from the commit history), hover a
+  line in the diff and click the **+** to leave a comment.
+- **Suggest a change**: fork the repository, make the edit and open a pull request.
+
+### Repository map
+
+- `web/` — the current site (V4 "Night Shift", Next.js 16 + Tailwind 4)
+- `versions/` — earlier design rounds, kept for comparison (see **Versions** below)
+- `blender/` — scripts that build and render the 3D scenes; `blender/real/` is the current pipeline
 
 ## Versions
 
-- **V4 (current)** — `web/`, port 3000. "Night Shift": cinematic Cycles renders of the Blender models (`blender/render_v4.py`, outputs in `web/public/renders/`), scroll-scrubbed hero film (person → robot at the same bench), viewfinder HUD overlays, Archivo + JetBrains Mono. Pages: `/` and `/about`.
+- **V4 (current)** — `web/`, port 3000. "Night Shift": cinematic Cycles renders of detailed Blender scenes (`blender/real/`, outputs in `web/public/renders/`), scroll-scrubbed hero film (person → robot at the same bench), viewfinder HUD overlays, Archivo + JetBrains Mono. Pages: `/` and `/about`.
 - **V4 before the detail pass** — `versions/v4-before-detail/` (port 3004, `owow-v4-before-detail` preview). Same site with the earlier clay-style renders.
 - **V3** — `versions/v3/` (port 3003, `owow-v3` preview). Line drawings on dark.
 

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import Lenis from "lenis";
 import { Logo } from "./Logo";
 import { LINKS, NAV, POSITIONING } from "@/lib/content";
+import { setLenis } from "@/lib/scroll";
 
 export const Arrow = () => (
   <svg viewBox="0 0 16 16" fill="none" aria-hidden>
@@ -19,7 +20,8 @@ export function Behaviours() {
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const lenis = reduced ? null : new Lenis({ lerp: 0.09, smoothWheel: true, autoRaf: true, anchors: { offset: -68 } });
-    return () => lenis?.destroy();
+    setLenis(lenis);
+    return () => { setLenis(null); lenis?.destroy(); };
   }, []);
   useEffect(() => {
     const io = new IntersectionObserver(

@@ -140,9 +140,12 @@
   .rv { opacity: 0; transform: translateY(26px); transition: opacity 1s var(--ease), transform 1s var(--ease); transition-delay: var(--rd, 0s); }
   .rv[data-in] { opacity: 1; transform: none; }
   @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } }
+  .swap-in { animation: swapIn 0.5s var(--ease) both; }
+  @media (prefers-reduced-motion: reduce) { .swap-in { animation: none; } }
 }
 
 @keyframes blink { 50% { opacity: 0.2; } }
 @keyframes ringS { from { transform: scale(0.08); opacity: 0.95; } to { transform: scale(1); opacity: 0; } }
 @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+@keyframes swapIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes scan { from { transform: translateY(-100%); } to { transform: translateY(100%); } }

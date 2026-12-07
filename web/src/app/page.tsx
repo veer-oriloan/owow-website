@@ -21,15 +21,8 @@ export default function Home() {
 
       <LayerStack />
 
-      {/* ------------------------------------------------------------ senses */}
-      <section id="senses" className="wrap py-[clamp(100px,12vw,180px)]" aria-labelledby="senses-h">
-        <p className="kick mb-8"><b>03</b>The full sensory range</p>
-        <div className="mb-14 grid items-end gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
-          <h2 id="senses-h" className="lg rv max-w-[12ch]">Four senses. One <span className="ac">fused</span> signal.</h2>
-          <p className="lede rv">A person turning a bolt hears it seat, sees the tool, feels the torque in the wrist and the grip in the fingers. We capture all of it, together — so a model learns the whole act.</p>
-        </div>
-        <SensesFilm />
-      </section>
+      {/* ------------------------------------------------------------ senses (pinned, scroll-driven) */}
+      <SensesFilm />
 
       <IndustryReel />
 

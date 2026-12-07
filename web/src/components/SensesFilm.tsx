@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { SENSES, type SenseKey } from "@/lib/content";
+import { scrollToY } from "@/lib/scroll";
+import { seg, useProgress } from "@/lib/useProgress";
 
-const CYCLE_MS = 2500;
 type A = Record<string, [number, number]>;
 
 function Overlay({ a, sense }: { a: A; sense: SenseKey }) {
@@ -61,67 +62,91 @@ function Overlay({ a, sense }: { a: A; sense: SenseKey }) {
   );
 }
 
+/** Scroll window used by the steps: a short lead-in and lead-out so the first and last sense get a full beat. */
+const IN = 0.04, OUT = 0.96;
+
+/**
+ * "Four senses. One fused signal." — a pinned section: the page holds still while scrolling walks through
+ * Sound → Sight → Motion → Touch → Fused, so every layer is seen before the page moves on.
+ */
 export function SensesFilm() {
-  const [idx, setIdx] = useState(0);
-  const [auto, setAuto] = useState(true);
-  const [visible, setVisible] = useState(false);
-  const [p, setP] = useState(0);
+  const [ref, p] = useProgress<HTMLElement>("pin");
   const [a, setA] = useState<A | null>(null);
-  const root = useRef<HTMLDivElement>(null);
+  const n = SENSES.length;
+  const q = seg(p, IN, OUT) * n;
+  const idx = Math.min(n - 1, Math.floor(q));
+  const sp = Math.min(1, q - idx);
   const s = SENSES[idx];
 
   useEffect(() => { fetch("/renders/hand.json").then((r) => r.json()).then(setA).catch(() => {}); }, []);
-  useEffect(() => {
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.3 });
-    if (root.current) io.observe(root.current);
-    return () => io.disconnect();
-  }, []);
-  useEffect(() => {
-    if (!auto || !visible) return;
-    let raf = 0;
-    const t0 = performance.now();
-    const loop = (t: number) => {
-      const k = (t - t0) / CYCLE_MS;
-      if (k >= 1) { setIdx((i) => (i + 1) % SENSES.length); setP(0); return; }
-      setP(k);
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [auto, visible, idx]);
+
+  /** Clicking a step scrolls to the middle of that step's stretch of the pinned section. */
+  const go = (i: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const span = el.offsetHeight - window.innerHeight;
+    scrollToY(top + span * (IN + (OUT - IN) * ((i + 0.5) / n)));
+  };
 
   return (
-    <div ref={root} className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
-      <div className="relative aspect-[4/3] w-full">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/renders/hand.webp" alt="Render: a technician’s hand turns a cover bolt with a wrench, a motion sensor on the wrist" className="fade-edges absolute inset-0 h-full w-full mix-blend-lighten" />
-        {a && <Overlay a={a} sense={s.key} />}
-        <div className="vf" style={{ ["--vf-inset" as string]: "4%" }}><i /><i /><i /><i /></div>
-        <div className="hud absolute left-[6%] top-[6%] flex gap-4"><span className="rec">Signal {s.n}</span><span className="dim">{s.channel}</span></div>
-      </div>
+    <section ref={ref} id="senses" className="relative h-[470svh]" aria-labelledby="senses-h">
+      <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden">
+        <div className="wrap grid w-full gap-x-16 gap-y-5 pt-[68px] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-y-8">
+          {/* heading — above the image on phones, top of the right column on desktop */}
+          <div className="lg:col-start-2 lg:row-start-1 lg:self-end">
+            <p className="kick mb-4 lg:mb-6"><b>03</b>The full sensory range</p>
+            <h2 id="senses-h" className="lg max-w-[12ch] !text-[clamp(1.75rem,3vw,3.2rem)]">
+              Four senses. One <span className="ac">fused</span> signal.
+            </h2>
+            <p className="lede mt-4 max-lg:hidden [@media(max-height:860px)]:hidden">
+              A person turning a bolt hears it seat, sees the tool, feels the torque in the wrist and the grip in the fingers. We capture all of it, together — so a model learns the whole act.
+            </p>
+          </div>
 
-      <div>
-        <ul className="m-0 list-none p-0" role="tablist" aria-label="Senses">
-          {SENSES.map((x, i) => (
-            <li key={x.key} className="border-t border-[var(--line)] last:border-b">
-              <button
-                role="tab"
-                aria-selected={i === idx}
-                onClick={() => { setAuto(false); setIdx(i); }}
-                className="group relative flex w-full items-baseline gap-5 bg-transparent py-4 text-left"
-              >
-                <span className={`hud ${i === idx ? "!text-[var(--accent)]" : "dim"}`}>{x.n}</span>
-                <span className={`md transition-colors duration-300 ${i === idx ? "text-[var(--fg)]" : "text-[#4d4b46] group-hover:text-[var(--fg-2)]"}`}>{x.name}</span>
-                {auto && i === idx && <span className="absolute bottom-[-1px] left-0 h-[2px] bg-[var(--accent)]" style={{ width: `${p * 100}%` }} />}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-8 min-h-[150px]" aria-live={auto ? "off" : "polite"}>
-          <p className="text-[19px] leading-snug text-[var(--fg)]">{s.title}</p>
-          <p className="mt-3 max-w-[44ch] text-[15px] leading-relaxed text-fg-3">{s.body}</p>
+          {/* the render with the active sense drawn over it */}
+          <div className="relative mx-auto aspect-[4/3] w-[min(100%,calc(34svh*4/3))] lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:w-[min(100%,calc((100svh-150px)*4/3))] lg:self-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/renders/hand.webp" alt="Render: a technician’s hand turns a cover bolt with a wrench, a motion sensor on the wrist" className="fade-edges absolute inset-0 h-full w-full mix-blend-lighten" />
+            {a && <Overlay a={a} sense={s.key} />}
+            <div className="vf" style={{ ["--vf-inset" as string]: "4%" }}><i /><i /><i /><i /></div>
+            <div className="hud absolute left-[6%] top-[6%] flex gap-4"><span className="rec">Signal {s.n}</span><span className="dim max-sm:hidden">{s.channel}</span></div>
+            <div className="hud tnum absolute right-[6%] top-[6%]"><span className="ac">{s.n}</span> / {String(n).padStart(2, "0")}</div>
+          </div>
+
+          {/* steps + copy */}
+          <div className="lg:col-start-2 lg:row-start-2 lg:self-start">
+            <ul className="m-0 list-none p-0 max-lg:grid max-lg:grid-cols-5 max-lg:gap-2" role="tablist" aria-label="Senses">
+              {SENSES.map((x, i) => {
+                const on = i === idx;
+                return (
+                  <li key={x.key} className="relative border-t border-[var(--line)] lg:last:border-b max-lg:border-t-2">
+                    <button
+                      role="tab"
+                      aria-selected={on}
+                      onClick={() => go(i)}
+                      className="group flex w-full items-baseline gap-5 bg-transparent py-2.5 text-left max-lg:flex-col max-lg:gap-1 max-lg:pb-1 max-lg:pt-2.5"
+                    >
+                      <span className={`hud ${on ? "!text-[var(--accent)]" : "dim"}`}>{x.n}</span>
+                      <span className={`md transition-colors duration-300 lg:!text-[clamp(1.25rem,1.8vw,1.75rem)] max-lg:!text-[12.5px] max-lg:!tracking-normal ${on ? "text-[var(--fg)]" : i < idx ? "text-[#6f6c66] group-hover:text-[var(--fg-2)]" : "text-[#4d4b46] group-hover:text-[var(--fg-2)]"}`}>{x.name}</span>
+                    </button>
+                    {/* progress: the active step fills as you scroll; on phones, finished steps stay filled */}
+                    <span
+                      aria-hidden
+                      className={`absolute left-0 h-[2px] bg-[var(--accent)] lg:bottom-[-1px] max-lg:top-[-2px] ${i < idx ? "max-lg:opacity-60 lg:hidden" : ""}`}
+                      style={{ width: `${(on ? sp : i < idx ? 1 : 0) * 100}%` }}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+            <div key={s.key} className="swap-in mt-5 min-h-[120px] lg:mt-6" aria-live="polite">
+              <p className="text-[17px] leading-snug text-[var(--fg)] lg:text-[19px]">{s.title}</p>
+              <p className="mt-2.5 max-w-[44ch] text-[14px] leading-relaxed text-fg-3 lg:mt-3 lg:text-[15px]">{s.body}</p>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

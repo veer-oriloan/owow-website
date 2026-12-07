@@ -1,0 +1,29 @@
+# dependencies and build output
+node_modules/
+.next/
+out/
+build/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# environment and local settings
+.env*
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+*.swp
+
+# Blender / Python
+*.blend1
+__pycache__/
+*.pyc
+
+# Third-party 3D assets (MakeHuman, MPFB, Poly Haven, ~530 MB) — see README "Rendering the V4 imagery"
+blender/real/vendor/
+# look-dev renders and logs
+blender/real/tests/
+
+# archives
+deploy/*.zip

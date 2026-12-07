@@ -170,9 +170,54 @@ def perforated(name, base="#2b2d30", hole=0.025):
     return m
 
 
+def plank_wood(name, folder, plank=0.09, length=0.95, tint="#a99f92"):
+    """Butcher-block top from a non-tiling wood strip: every block gets its own random section of the
+    texture's clean region (staggered joints, no repeating checkerboard). Planks run along object X."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes.new; Lk = nt.links.new
+    p = nt.nodes["Principled BSDF"]
+    def op(o, a, b=None, v=None):
+        n = N("ShaderNodeMath"); n.operation = o
+        Lk(a, n.inputs[0])
+        if b is not None: Lk(b, n.inputs[1])
+        elif v is not None: n.inputs[1].default_value = v
+        return n.outputs[0]
+    tc = N("ShaderNodeTexCoord"); sep = N("ShaderNodeSeparateXYZ"); Lk(tc.outputs["Object"], sep.inputs[0])
+    py = op("DIVIDE", sep.outputs["Y"], v=plank); pid = op("FLOOR", py); fr = op("FRACT", py)
+    w1 = N("ShaderNodeTexWhiteNoise"); w1.noise_dimensions = "1D"; Lk(pid, w1.inputs["W"])
+    # only the clean right part of the strip (u 0.47-0.90) is used: the left half carries dark block joints.
+    U0, UW = 0.47, 0.43
+    seg = op("ADD", op("DIVIDE", sep.outputs["X"], v=length * UW), op("MULTIPLY", w1.outputs["Value"], v=7.0))
+    sid = op("FLOOR", seg); sfr = op("FRACT", seg)
+    key = op("ADD", op("MULTIPLY", pid, v=7.13), op("MULTIPLY", sid, v=1.37))
+    w2 = N("ShaderNodeTexWhiteNoise"); w2.noise_dimensions = "1D"; Lk(key, w2.inputs["W"])
+    w3 = N("ShaderNodeTexWhiteNoise"); w3.noise_dimensions = "1D"; Lk(op("ADD", key, v=31.7), w3.inputs["W"])
+    u = op("ADD", op("MULTIPLY", sfr, v=UW), v=U0)
+    half = op("MULTIPLY", op("GREATER_THAN", w2.outputs["Value"], v=0.5), v=0.53)
+    vv = op("ADD", op("ADD", op("MULTIPLY", fr, v=0.36), op("MULTIPLY", w3.outputs["Value"], v=0.05)), op("ADD", half, v=0.035))
+    cv = N("ShaderNodeCombineXYZ"); Lk(u, cv.inputs["X"]); Lk(vv, cv.inputs["Y"])
+    files = {k: os.path.join(folder, f) for f in os.listdir(folder) for k in ("diff", "arm", "nor_gl") if k in f}
+    def img(k, cs):
+        n = N("ShaderNodeTexImage"); n.image = bpy.data.images.load(files[k], check_existing=True); n.image.colorspace_settings.name = cs
+        n.interpolation = "Cubic"; Lk(cv.outputs[0], n.inputs["Vector"]); return n
+    dif = img("diff", "sRGB")
+    tintc = N("ShaderNodeMix"); tintc.data_type = "RGBA"; tintc.blend_type = "MULTIPLY"; tintc.inputs["Factor"].default_value = 1.0
+    tintc.inputs[7].default_value = MT.lin(tint); Lk(dif.outputs["Color"], tintc.inputs[6])
+    # per-plank tone variation
+    tone = N("ShaderNodeMapRange"); tone.inputs["To Min"].default_value = 0.9; tone.inputs["To Max"].default_value = 1.06
+    Lk(w3.outputs["Value"], tone.inputs["Value"])
+    tc3 = N("ShaderNodeCombineColor"); [Lk(tone.outputs[0], tc3.inputs[i]) for i in range(3)]
+    tv = N("ShaderNodeMix"); tv.data_type = "RGBA"; tv.blend_type = "MULTIPLY"; tv.inputs["Factor"].default_value = 1.0
+    Lk(tintc.outputs[2], tv.inputs[6]); Lk(tc3.outputs[0], tv.inputs[7]); Lk(tv.outputs[2], p.inputs["Base Color"])
+    arm = img("arm", "Non-Color"); sp = N("ShaderNodeSeparateColor"); Lk(arm.outputs["Color"], sp.inputs["Color"])
+    Lk(op("MULTIPLY", sp.outputs["Green"], v=0.8), p.inputs["Roughness"])
+    nn = img("nor_gl", "Non-Color"); nm = N("ShaderNodeNormalMap"); Lk(nn.outputs["Color"], nm.inputs["Color"]); Lk(nm.outputs["Normal"], p.inputs["Normal"])
+    MT._set(p, "Coat Weight", 0.12); MT._set(p, "Coat Roughness", 0.3)
+    return m
+
+
 def workbench(cx=0.0, cy=-0.55, length=1.7, depth=0.72, top_z=0.92):
     frame = MT.paint("BenchFrame", "#2f3134", rough=0.55, coat=0.05, wear=0.55, grime=0.6, metal_under="#8a8984")
-    wood = L.tex_material("BenchTop", os.path.join(TEX, "benchwood"), scale=(1 / 0.95, 1 / 0.18, 1 / 0.18), box=True, rough_mult=0.8, tint="#a99f92")
+    wood = plank_wood("BenchTop", os.path.join(TEX, "benchwood"))
     steel = MT.metal("BenchSteel", "#9a9994", rough=0.3)
     black = MT.plastic("Black", "#151515", rough=0.6)
     alu = MT.metal("HandleAlu", "#c6c8ca", rough=0.22, aniso=0.4)

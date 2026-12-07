@@ -321,9 +321,18 @@ def bone_world(rig, bone, at="head"):
     return rig.matrix_world @ (pb.head if at == "head" else pb.tail)
 
 
-def render(out):
+def render(out, retries=4):
+    """Render a still; on a Metal out-of-memory error (shared GPU) wait and try again."""
+    import time
     bpy.context.scene.render.filepath = out
-    bpy.ops.render.render(write_still=True)
+    for attempt in range(retries):
+        try:
+            bpy.ops.render.render(write_still=True)
+            return
+        except RuntimeError as e:
+            print("RETRY", out, attempt, str(e)[:80], flush=True)
+            time.sleep(30)
+    raise RuntimeError("render failed after retries: " + out)
 
 
 # ------------------------------------------------------------------ head mount + phone

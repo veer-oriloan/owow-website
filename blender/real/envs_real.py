@@ -731,7 +731,7 @@ def scene_electronics():
     setlights(key=((-0.9, -1.3, 1.9), (0.0, -0.05, 0.92), 110, 1.2, "#FFF6EE"),
               rim=((0.7, 0.9, 1.7), (0.0, -0.05, 0.95), 360, 40),
               kick=((-1.1, 0.7, 1.5), (-0.1, 0.0, 0.95), 150, 45))
-    shoot((-0.25, -1.05, 1.3), (0.04, 0.05, 0.99), 45, fstop=3.5, focus=(0.04, -0.08, 0.93))
+    shoot((-0.28, -1.0, 1.5), (0.07, 0.02, 0.9), 40, fstop=3.5, focus=(0.04, -0.08, 0.93))
 
 
 # ================================================================== products (retail)
@@ -871,6 +871,7 @@ def scene_retail():
               rim=((1.9, 1.2, 2.8), (0.7, -0.6, 1.0), 650, 40),
               kick=((-2.2, 0.6, 2.2), (-0.4, -0.3, 1.0), 260, 45),
               wash=((0.0, -0.5, 3.4), (0.0, 3.0, 1.2), 140, 80))
+    bpy.context.scene.view_settings.exposure = -0.6
     shoot((-1.05, -3.05, 1.55), (0.35, -0.1, 1.0), 32, fstop=4.0, focus=(0.6, -0.5, 1.15))
 
 
@@ -935,6 +936,7 @@ def scene_hospitality():
     setlights(key=((0.8, -2.6, 2.4), (0.0, 0.0, 0.6), 140, 2.0, "#FFE7CF"),
               rim=((0.8, 1.0, 2.5), (0.6, -0.8, 0.8), 380, 50),
               fill=((-0.5, -1.0, 2.6), (-0.3, 0.2, 0.4), 40, 1.6))
+    bpy.context.scene.view_settings.exposure = -0.55
     shoot((-0.35, -3.1, 1.6), (0.35, 0.05, 0.72), 30, fstop=4.0, focus=(0.6, -0.3, 0.8))
 
 
@@ -984,7 +986,7 @@ def frond(name, mat, rnd):
     for k in range(7):
         t = 0.2 + 0.8 * k / 6
         side = 1 if k % 2 == 0 else -1
-        lf = leaflet_mesh("lf", length=0.085 + 0.04 * (1 - abs(t - 0.6)), width=0.042)
+        lf = leaflet_mesh("lf", length=0.1 + 0.04 * (1 - abs(t - 0.6)), width=0.065, curl=0.016)
         tmp = bpy.data.meshes.new("tmp"); lf.to_mesh(tmp); lf.free()
         ang = side * math.radians(60 + rnd.uniform(-12, 12)) if k < 6 else 0.0
         M_ = Matrix.Translation((t * Lr, 0, -0.06 * t * t)) @ Matrix.Rotation(ang, 4, "Z") @ Matrix.Rotation(rnd.uniform(-0.3, 0.3), 4, "X")
@@ -1116,7 +1118,7 @@ def scene_agriculture():
     leaf_protos = [frond(f"Frond{k}", lm, rnd) for k in range(3)]
     for f in leaf_protos:
         f.location = (0, 0, -30)
-    bag = MT.plastic("GrowBag", "#d9d6cf", rough=0.6, bump=0.3)
+    bag = MT.plastic("GrowBag", "#2a2b2c", rough=0.6, bump=0.3)
     gutter = MT.metal("Gutter", "#a9abad", rough=0.3)
     # two rows of vines receding along +y, grow-bag gutters and heating pipes
     for row_x in (-1.15, 1.35):
@@ -1156,12 +1158,12 @@ def scene_agriculture():
     for row_x in (-1.15, 1.35):
         for y in (0.6, 2.4, 4.2, 6.0):
             L.box((0.18, 0.45, 0.08), (row_x + 0.6 * (1 if row_x < 0 else -1), y, 3.05), MT.paint("Fixture", "#2b2c2e", rough=0.5), bevel=0.01, name="GrowFixture")
-            L.box((0.14, 0.4, 0.01), (row_x + 0.6 * (1 if row_x < 0 else -1), y, 3.005), MT.emissive("Sodium", "#ff9a3c", 20.0), bevel=0.002, name="SodiumGlow")
-            L.spot("Sodium", (row_x + 0.6 * (1 if row_x < 0 else -1), y, 2.98), 320, 95, (row_x, y, 0.8), "#FF9F4A", blend=1.0, radius=0.15)
+            L.box((0.14, 0.4, 0.01), (row_x + 0.6 * (1 if row_x < 0 else -1), y, 3.005), MT.emissive("Sodium", "#ff8a2a", 5.0), bevel=0.002, name="SodiumGlow")
+            L.spot("Sodium", (row_x + 0.6 * (1 if row_x < 0 else -1), y, 2.98), 480, 95, (row_x, y, 0.8), "#FF9A45", blend=1.0, radius=0.15)
     setlights(key=((-1.0, -2.8, 2.4), (0.2, 0.0, 1.0), 200, 2.0, "#F4F7FF"),
               rim=((0.4, 2.4, 3.0), (0.3, -0.4, 1.0), 600, 40),
               kick=((2.4, -0.2, 2.0), (0.4, -0.4, 1.0), 220, 45))
-    shoot((1.75, -2.45, 1.55), (0.05, 1.0, 1.05), 30, fstop=4.0, focus=(0.6, 0.6, 1.05))
+    shoot((-0.75, -2.2, 1.6), (0.55, 0.85, 0.95), 30, fstop=4.0, focus=(0.5, 0.9, 1.0))
 
 
 # ================================================================== run

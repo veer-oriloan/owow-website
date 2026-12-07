@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { seg, useProgress } from "@/lib/useProgress";
+import { asset } from "@/lib/asset";
 
 type A = Record<string, [number, number]>;
 
@@ -25,7 +26,7 @@ function Readout({ seed }: { seed: number }) {
 export function PovHud() {
   const [ref, p] = useProgress<HTMLElement>("pin");
   const [a, setA] = useState<A | null>(null);
-  useEffect(() => { fetch("/renders/pov.json").then((r) => r.json()).then(setA).catch(() => {}); }, []);
+  useEffect(() => { fetch(asset("/renders/pov.json")).then((r) => r.json()).then(setA).catch(() => {}); }, []);
   const s1 = seg(p, 0.12, 0.3), s2 = seg(p, 0.3, 0.48), s3 = seg(p, 0.48, 0.66);
   const at = (k: string) => (a?.[k] ? { left: `${a[k][0] * 100}%`, top: `${a[k][1] * 100}%` } : { display: "none" });
 
@@ -35,7 +36,7 @@ export function PovHud() {
         {/* box at the render's exact 16:9 ratio, covering the viewport, so overlays line up */}
         <div className="absolute left-1/2 top-1/2 h-[max(100svh,56.25vw)] w-[max(100vw,177.78svh)] max-md:top-[24%] max-md:h-[62svh] max-md:w-[110svh]" style={{ transform: `translate(-50%,-50%) scale(${1.08 - p * 0.08})` }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/renders/pov.webp" alt="Render from the head-mounted camera: a technician’s hands unbolting a gearbox cover with a wrench, sensors on both wrists" className="h-full w-full" />
+          <img src={asset("/renders/pov.webp")} alt="Render from the head-mounted camera: a technician’s hands unbolting a gearbox cover with a wrench, sensors on both wrists" className="h-full w-full" />
           {/* overlays live in the image's own coordinate space */}
           <div className="absolute inset-0">
             {/* tracked objects */}

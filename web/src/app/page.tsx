@@ -6,6 +6,7 @@ import { PovHud } from "@/components/PovHud";
 import { SensesFilm } from "@/components/SensesFilm";
 import { Statement } from "@/components/Statement";
 import { LINKS, WHO } from "@/lib/content";
+import { asset } from "@/lib/asset";
 
 export default function Home() {
   return (
@@ -35,12 +36,12 @@ export default function Home() {
         <div className="mt-14 grid gap-px bg-[var(--line)] lg:grid-cols-2">
           {[
             {
-              img: "/renders/hero/robot_40.webp", who: "For AI & robotics teams", title: "The data your robots need — and a path to deployment.",
+              img: asset("/renders/hero/robot_40.webp"), who: "For AI & robotics teams", title: "The data your robots need — and a path to deployment.",
               points: ["Existing datasets, already structured and verified", "Custom collection designed around your model’s failures", "Evaluation against the tasks it must perform"],
               cta: { href: LINKS.founder, label: "Partner with us", primary: true },
             },
             {
-              img: "/renders/hero/human_10.webp", who: "For collection partners", title: "Run capture teams in real workplaces — with us.",
+              img: asset("/renders/hero/human_10.webp"), who: "For collection partners", title: "Run capture teams in real workplaces — with us.",
               points: ["We bring the brief, the sensor rigs and the QA", "You bring the people and the places", "Real work, made repeatable and worth training on"],
               cta: { href: LINKS.partner, label: "Become a collection partner", primary: false },
             },
@@ -81,7 +82,7 @@ export default function Home() {
       {/* ------------------------------------------------------------ CTA */}
       <section className="relative overflow-hidden bg-[var(--accent)] text-[#0f0f0e]" aria-labelledby="cta-h">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/renders/hero/robot_47.webp" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-90 mix-blend-multiply grayscale" style={{ objectPosition: "75% 50%" }} />
+        <img src={asset("/renders/hero/robot_47.webp")} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-90 mix-blend-multiply grayscale" style={{ objectPosition: "75% 50%" }} />
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(255,90,31,1)_30%,rgba(255,90,31,.2)_75%)]" />
         <div className="wrap relative py-[clamp(110px,14vw,200px)]">
           <p className="hud !text-[#0f0f0e] opacity-70">For AI &amp; robotics teams</p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { seg, smooth, useProgress } from "@/lib/useProgress";
+import { asset } from "@/lib/asset";
 
 const LAYERS = [
   {
@@ -76,12 +77,12 @@ export function LayerStack() {
               >
                 {i === 0 && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src="/renders/pov.webp" alt="" className="absolute inset-[6%] h-[88%] w-[88%] object-cover opacity-80" />
+                  <img src={asset("/renders/pov.webp")} alt="" className="absolute inset-[6%] h-[88%] w-[88%] object-cover opacity-80" />
                 )}
                 {i === 1 && <Tracks />}
                 {i === 2 && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src="/renders/hero/robot_47.webp" alt="" className="absolute inset-[6%] h-[88%] w-[88%] object-cover opacity-85" />
+                  <img src={asset("/renders/hero/robot_47.webp")} alt="" className="absolute inset-[6%] h-[88%] w-[88%] object-cover opacity-85" />
                 )}
                 <span className="hud absolute left-[4%] top-[3%] !text-[10px]" style={{ color: i === active ? "var(--accent)" : undefined }}>
                   L{i + 1} · {LAYERS[i].name}

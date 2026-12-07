@@ -1,3 +1,5 @@
+import { asset } from "@/lib/asset";
+
 /**
  * All site copy in one place. Claims are limited to what's already published
  * on owowlabs.ai (and agreed in the handoff): no invented metrics, clients,
@@ -101,27 +103,27 @@ export const MANIFEST = [
 
 export const STORY = [
   {
-    n: "01", image: "/renders/hero/robot_00.webp", kicker: "The problem",
+    n: "01", image: asset("/renders/hero/robot_00.webp"), kicker: "The problem",
     title: "Robots learn from what they’re shown.",
     body: "Physical AI models don’t fail for lack of data hours. They fail because the data they trained on never confronted the states that matter.",
   },
   {
-    n: "02", image: "/renders/env/agriculture.webp", kicker: "The gap",
+    n: "02", image: asset("/renders/env/agriculture.webp"), kicker: "The gap",
     title: "Text was already on the internet, waiting to be scraped. The real world isn’t.",
     body: "There is no archive of how people actually turn a bolt, stock a shelf or pick fruit, with every sense recorded. It has to be captured.",
   },
   {
-    n: "03", image: "/renders/hero/human_20.webp", kicker: "The demonstration",
+    n: "03", image: asset("/renders/hero/human_20.webp"), kicker: "The demonstration",
     title: "Every usable hour has to be captured by someone, somewhere, doing something real.",
     body: "There’s no shortcut for that. So we don’t scrape. We go and get it — with people at work, in real places, wearing the sensors.",
   },
   {
-    n: "04", image: "/renders/hand.webp", kicker: "The data",
+    n: "04", image: asset("/renders/hand.webp"), kicker: "The data",
     title: "People, cameras, pipelines — and the QA to make it worth training on.",
     body: "We start from the model’s failures, then connect targeted collection, layered quality checks and continuous evaluation to the tasks it must perform.",
   },
   {
-    n: "05", image: "/renders/hero/robot_47.webp", kicker: "The deployment",
+    n: "05", image: asset("/renders/hero/robot_47.webp"), kicker: "The deployment",
     title: "From demonstration to deployment.",
     body: "The same task, learned from people and carried out by a robot, where the work actually happens. That is the layer we build: the data and deployment layer for Physical AI.",
   },

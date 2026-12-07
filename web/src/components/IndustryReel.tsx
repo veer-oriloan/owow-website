@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { INDUSTRIES } from "@/lib/content";
 import { useProgress } from "@/lib/useProgress";
+import { asset } from "@/lib/asset";
 
 /** Six workplaces as a pinned, horizontally scrolling reel of studio renders. */
 export function IndustryReel() {
@@ -42,7 +43,7 @@ export function IndustryReel() {
             <article key={e.key} className="group relative w-[min(78vw,760px)] shrink-0">
               <div className="relative aspect-[16/11] overflow-hidden bg-[var(--bg-2)]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/renders/env/${e.key}.webp`} alt={`Studio render: ${e.name.toLowerCase()} scene`} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[var(--ease)] group-hover:scale-[1.03]" />
+                <img src={asset(`/renders/env/${e.key}.webp`)} alt={`Studio render: ${e.name.toLowerCase()} scene`} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[var(--ease)] group-hover:scale-[1.03]" />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[rgba(15,15,14,.85)] via-transparent to-transparent" />
                 <div className="vf" style={{ ["--vf-inset" as string]: "16px" }}><i /><i /><i /><i /></div>
                 <span className="hud absolute left-6 top-5">{e.plate} · {e.name}</span>

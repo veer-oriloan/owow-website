@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { LINKS, POSITIONING } from "@/lib/content";
 import { seg, smooth, useProgress } from "@/lib/useProgress";
 import { Arrow } from "./Chrome";
+import { asset } from "@/lib/asset";
 
 const N = 48;
 const src = (who: "human" | "robot", i: number, small: boolean) =>
-  `/renders/${small ? "hero-sm" : "hero"}/${who}_${String(i).padStart(2, "0")}.webp`;
+  asset(`/renders/${small ? "hero-sm" : "hero"}/${who}_${String(i).padStart(2, "0")}.webp`);
 
 /** Load a sequence progressively: first frame first, then the rest in a sparse-to-dense order. */
 function useFrames(who: "human" | "robot") {

@@ -8,7 +8,13 @@ the site contains no customer logos, metrics or testimonials.
 
 ## For reviewers
 
-### See it running
+### Live preview
+
+**<https://veer-oriloan.github.io/owow-website/>** — open it in any browser, no setup needed.
+It updates by itself a few minutes after every change to `web/` is pushed to `main`
+(see the **Actions** tab; the workflow is `.github/workflows/pages.yml`). The preview is hidden from search engines.
+
+### Run it on your own computer
 
 You need [Node.js](https://nodejs.org) 20 or newer.
 
@@ -20,7 +26,8 @@ npm run dev
 ```
 
 Open <http://localhost:3000> for the homepage and <http://localhost:3000/about> for "Our story".
-Please look at it on a laptop and on a phone-width window (the layout changes below 1024 px).
+
+Please look at the site on a laptop and on a phone (or a phone-width window — the layout changes below 1024 px).
 
 ### What's on the homepage (top to bottom)
 

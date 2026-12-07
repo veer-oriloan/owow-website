@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { SENSES, type SenseKey } from "@/lib/content";
 import { scrollToY } from "@/lib/scroll";
 import { seg, useProgress } from "@/lib/useProgress";
+import { asset } from "@/lib/asset";
 
 type A = Record<string, [number, number]>;
 
@@ -78,7 +79,7 @@ export function SensesFilm() {
   const sp = Math.min(1, q - idx);
   const s = SENSES[idx];
 
-  useEffect(() => { fetch("/renders/hand.json").then((r) => r.json()).then(setA).catch(() => {}); }, []);
+  useEffect(() => { fetch(asset("/renders/hand.json")).then((r) => r.json()).then(setA).catch(() => {}); }, []);
 
   /** Clicking a step scrolls to the middle of that step's stretch of the pinned section. */
   const go = (i: number) => {
@@ -107,7 +108,7 @@ export function SensesFilm() {
           {/* the render with the active sense drawn over it */}
           <div className="relative mx-auto aspect-[4/3] w-[min(100%,calc(34svh*4/3))] lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:w-[min(100%,calc((100svh-150px)*4/3))] lg:self-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/renders/hand.webp" alt="Render: a technician’s hand turns a cover bolt with a wrench, a motion sensor on the wrist" className="fade-edges absolute inset-0 h-full w-full mix-blend-lighten" />
+            <img src={asset("/renders/hand.webp")} alt="Render: a technician’s hand turns a cover bolt with a wrench, a motion sensor on the wrist" className="fade-edges absolute inset-0 h-full w-full mix-blend-lighten" />
             {a && <Overlay a={a} sense={s.key} />}
             <div className="vf" style={{ ["--vf-inset" as string]: "4%" }}><i /><i /><i /><i /></div>
             <div className="hud absolute left-[6%] top-[6%] flex gap-4"><span className="rec">Signal {s.n}</span><span className="dim max-sm:hidden">{s.channel}</span></div>
